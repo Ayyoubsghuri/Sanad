@@ -8,6 +8,8 @@
 !/docs/
 !/.github/
 !/README.md
+!/CHANGELOG.md
+!/deploy/
 !/mobile/
 
 # python
