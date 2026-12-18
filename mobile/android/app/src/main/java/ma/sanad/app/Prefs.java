@@ -5,7 +5,7 @@ import android.content.SharedPreferences;
 
 /** Your keys and settings, kept in this app's private storage on the phone (no other app can read them). */
 public final class Prefs {
-    public static final String DEFAULT_PACK_URL = "https://huggingface.co/datasets/Xdnh00p/sanad-lawpack/resolve/main/mobile/";
+    public static final String DEFAULT_PACK_URL = "https://huggingface.co/datasets/ayyoubsg/sanad-lawpack-moroccan-law/resolve/main/mobile/";
 
     /** The AI services the setup page offers. Gemini is reached through Google's OpenAI-compatible endpoint, Claude through Anthropic's SDK. */
     public static final String[] PROVIDERS = {"openai", "gemini", "anthropic", "compat"};

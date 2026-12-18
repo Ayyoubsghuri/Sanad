@@ -17,7 +17,7 @@ Arabic · French · English · Darija
 **Nothing else to install: no Python, no database server, no account.** Run the installer and Sanad sets itself up
 (the first start downloads the laws, about 2.5 GB, plus 4.5 GB of local models if you choose to install them).
 
-[Install on Windows](#install-on-windows) · [Law pack on Hugging Face](https://huggingface.co/datasets/Xdnh00p/sanad-lawpack) · [Run from source](#run-from-source) · [How it works](#how-it-works)
+[Install on Windows](#install-on-windows) · [Law pack on Hugging Face](https://huggingface.co/datasets/ayyoubsg/sanad-lawpack-moroccan-law) · [Run from source](#run-from-source) · [How it works](#how-it-works)
 
 <a href="docs/video/sanad-promo.mp4"><img src="docs/video/sanad-promo.gif" width="900" alt="Sanad promo video"></a>
 
@@ -163,7 +163,7 @@ To switch later, open **API keys → Search by meaning** in the app: it download
 
 1. A private Python 3.12 and the backend's packages, into `%LOCALAPPDATA%\Sanad`.
 2. The signed law pack (`current.db`, about 2.3 GB) from
-   [`Xdnh00p/sanad-lawpack`](https://huggingface.co/datasets/Xdnh00p/sanad-lawpack). Its SHA-256 and the publisher's
+   [`ayyoubsg/sanad-lawpack-moroccan-law`](https://huggingface.co/datasets/ayyoubsg/sanad-lawpack-moroccan-law). Its SHA-256 and the publisher's
    signature are checked before it is installed into `%USERPROFILE%\.moroccan-legal-rag\lawpack`.
 3. Only if you chose the local models: the models, into `%USERPROFILE%\.moroccan-legal-rag\models`: the reranker `BAAI/bge-reranker-v2-m3` and the
    embedding model the law pack was built with (`BAAI/bge-m3`).
@@ -252,7 +252,7 @@ with the texts, their versions over time and their embeddings, signed with Ed255
 
 | | |
 |---|---|
-| Published at | [huggingface.co/datasets/Xdnh00p/sanad-lawpack](https://huggingface.co/datasets/Xdnh00p/sanad-lawpack) |
+| Published at | [huggingface.co/datasets/ayyoubsg/sanad-lawpack-moroccan-law](https://huggingface.co/datasets/ayyoubsg/sanad-lawpack-moroccan-law) |
 | Files | `current.db` and `current.db.sig` |
 | Version | `2026.11.08.1455-retire` |
 | Size | 2,270,830,592 bytes |

@@ -4,14 +4,9 @@ Sanad answers questions on Moroccan law from the official texts, with the articl
 
 ### What's new
 
-- **A public version you can host for free** (`deploy/huggingface/`): Sanad as a Hugging Face Space that anyone can open.
-  - **Nothing about visitors is stored on the server:** each question is answered in memory and forgotten (no history,
-    no logs of the questions, the name masking is wiped after each answer); conversations stay only in the visitor's
-    own browser.
-  - **Safe to share:** visitors can only ask and read the law; settings, keys, updates, uploads and the toolkit are
-    closed; questions are limited per visitor (20 per hour, 60 per day by default).
-  - **An API for other websites** (`POST /v1/public/ask`), one key and one daily limit per website.
-- The desktop app is unchanged.
+- **The law pack, the rulings and the phone law pack now come from the dataset's new address,
+  [ayyoubsg/sanad-lawpack-moroccan-law](https://huggingface.co/datasets/ayyoubsg/sanad-lawpack-moroccan-law).**
+  Older versions keep working: Hugging Face forwards the old address to the new one.
 
 Earlier versions: see [CHANGELOG.md](https://github.com/Ayyoubsghuri/Sanad/blob/main/CHANGELOG.md).
 
