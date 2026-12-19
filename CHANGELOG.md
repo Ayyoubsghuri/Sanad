@@ -2,6 +2,14 @@
 
 What changed in each version of Sanad, newest first. The release page of each version shows only its own changes.
 
+### 0.3.20
+
+- **Fixed: "language model unavailable (JSONDecodeError …): quoted articles only".** Some models (local models in
+  Ollama or LM Studio, Gemini, Groq, free models) answer with their reasoning first (`<think>…</think>`), wrap the
+  answer in a code block, or ignore the JSON format. Sanad now reads these replies, asks once more in a simpler JSON
+  mode when needed, and gives the model enough room to finish. When a reply really cannot be used, the message says
+  why (empty reply, cut reply, plain text instead of JSON).
+
 ### 0.3.19
 
 - **Fixed: Offline mode ignored the models on the computer.** With Cloudflare chosen for search by meaning, switching

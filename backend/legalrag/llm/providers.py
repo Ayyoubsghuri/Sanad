@@ -58,6 +58,42 @@ class AnthropicProvider:
 
 
 _NO_TEMPERATURE: set[str] = set()  # models the API told us do not accept a temperature
+_THINK = re.compile(r"<(think|thinking|reasoning)>.*?</\1>", re.S | re.I)
+_FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.I)
+
+
+def parse_json_reply(data: dict[str, Any]) -> dict[str, Any]:
+    """The JSON object in an OpenAI-style reply, read tolerantly: local and free models often put their reasoning first
+    (<think>...</think>), wrap the JSON in a ```json block, or add a sentence around it. An empty or cut reply gets a
+    clear message instead of "Expecting value: line 1 column 1"."""
+    choice = (data.get("choices") or [{}])[0]
+    msg = choice.get("message") or {}
+    content = msg.get("content")
+    if isinstance(content, list):   # some servers return the text in parts
+        content = "".join(p.get("text", "") for p in content if isinstance(p, dict))
+    text = _THINK.sub("", content or "").strip()
+    if "<think>" in text.lower():   # thinking that never closed: the model ran out of room while thinking
+        text = text[text.lower().rfind("</think>") + 8:] if "</think>" in text.lower() else ""
+    text = _FENCE.sub("", text).strip()
+    if not text:
+        reason = choice.get("finish_reason")
+        hint = ("it ran out of room (finish_reason=length): use a model without long thinking, or a larger one"
+                if reason == "length" else "the model may not support structured (JSON) answers")
+        raise ValueError(f"the model returned an empty reply: {hint}")
+    try:
+        out = json.loads(text)
+    except json.JSONDecodeError:
+        start = text.find("{")
+        if start < 0:
+            raise ValueError("the model answered in plain text instead of JSON: choose a model that supports JSON output") from None
+        try:
+            out, _ = json.JSONDecoder().raw_decode(text[start:])
+        except json.JSONDecodeError as e:
+            cut = " (the reply was cut: the model ran out of room)" if choice.get("finish_reason") == "length" else ""
+            raise ValueError(f"the model's JSON could not be read{cut}: {e.msg}") from None
+    if not isinstance(out, dict):
+        raise ValueError("the model returned JSON that is not an object")
+    return out
 
 
 def _is_reasoning(model: str) -> bool:
@@ -82,8 +118,10 @@ class OpenAICompatProvider:
         timeout = self.timeout
         if _is_reasoning(self.model):  # o1 / o3 / o4 / gpt-5 families refuse "temperature" and think for a while before answering
             timeout = max(timeout, 120.0)
+            body["max_completion_tokens"] = max(req.max_tokens * 4, 16000)   # thinking counts against it: leave room for the answer
         else:
             body["temperature"] = 0
+            body["max_tokens"] = req.max_tokens   # some local servers stop after a few hundred tokens by default
         if self.model in _NO_TEMPERATURE:
             body.pop("temperature", None)
         try:
@@ -94,9 +132,23 @@ class OpenAICompatProvider:
                 _NO_TEMPERATURE.add(self.model)
                 body.pop("temperature")
                 data = self._post(req, headers, body, max(timeout, 120.0))
+            elif "max_tokens" in str(e) and "max_tokens" in body:   # newer APIs want max_completion_tokens instead
+                body["max_completion_tokens"] = body.pop("max_tokens")
+                data = self._post(req, headers, body, timeout)
             else:
                 raise
-        return json.loads(data["choices"][0]["message"]["content"])
+        try:
+            return parse_json_reply(data)
+        except ValueError as first:
+            # the server ignored the JSON schema (older local servers, some free models): ask once more in plain JSON mode,
+            # with the schema written in the instructions
+            retry = {**body, "response_format": {"type": "json_object"},
+                     "messages": [{"role": "system", "content": req.system + "\n\nReply with ONLY one JSON object, no text before or after it, "
+                                   "that follows this JSON schema:\n" + json.dumps(req.schema, ensure_ascii=False)}, *body["messages"][1:]]}
+            try:
+                return parse_json_reply(self._post(req, headers, retry, timeout))
+            except CloudUnavailable:
+                raise ValueError(str(first)) from first
 
     def _post(self, req: GenRequest, headers: dict, body: dict, timeout: float) -> dict[str, Any]:
         return self.gateway.post_json(kind=req.kind, provider=self.name, model=self.model, url=f"{self.base}/chat/completions", headers=headers, body=body,

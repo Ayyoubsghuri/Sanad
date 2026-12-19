@@ -4,9 +4,11 @@ Sanad answers questions on Moroccan law from the official texts, with the articl
 
 ### What's new
 
-- **Fixed: Offline mode ignored the models on the computer.** With Cloudflare chosen for search by meaning, switching
-  to Offline fell back to keyword search even when the local models were installed. Offline now uses them (nothing is
-  sent), and **API keys → Search by meaning** says which search is in use.
+- **Fixed: "language model unavailable (JSONDecodeError …): quoted articles only".** Some models (local models in
+  Ollama or LM Studio, Gemini, Groq, free models) answer with their reasoning first (`<think>…</think>`), wrap the
+  answer in a code block, or ignore the JSON format. Sanad now reads these replies, asks once more in a simpler JSON
+  mode when needed, and gives the model enough room to finish. When a reply really cannot be used, the message says
+  why (empty reply, cut reply, plain text instead of JSON).
 
 Earlier versions: see [CHANGELOG.md](https://github.com/Ayyoubsghuri/Sanad/blob/main/CHANGELOG.md).
 
