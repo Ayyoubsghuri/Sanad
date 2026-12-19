@@ -126,7 +126,12 @@ export function SearchByMeaningPanel({ onChanged }: { onChanged?: (s: ComputeSta
               {tr("Prices and free allowance")}<ExternalLink className="w-3 h-3" />
             </a>
           </div>
-          {st.offline && <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>{tr("Offline mode: nothing is sent to Cloudflare, Sanad searches by keywords.")}</p>}
+          {st.offline && (
+            <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>
+              {st.searching_with === "local" ? tr("Offline mode: nothing is sent to Cloudflare; Sanad searches by meaning with the models on this computer.")
+                : tr("Offline mode: nothing is sent to Cloudflare, Sanad searches by keywords.")}
+            </p>
+          )}
           <div className="flex flex-wrap items-center gap-2 text-[11px]" style={{ color: "var(--text-muted)" }}>
             <span>{st.small_reranker_installed ? tr("Sorting the results: a small model on this computer (works offline).") : tr("Sorting the results: by keywords.")}</span>
             {!st.small_reranker_installed && !installing && (

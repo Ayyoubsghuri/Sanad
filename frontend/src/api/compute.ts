@@ -12,6 +12,7 @@ export interface ComputeState {
   cloudflare_ready: boolean;
   offline: boolean;
   pack_has_bge_m3: boolean;
+  searching_with: "cloud" | "local" | "keywords";
   small_reranker_installed: boolean;
   reranker: string;
   install: InstallJob | null;

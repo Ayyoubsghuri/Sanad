@@ -121,3 +121,33 @@ def test_models_can_be_installed_from_the_app(tmp_path, pack_path, keys, monkeyp
         assert cl.get("/v1/compute", headers=H).json()["small_reranker_installed"]
     finally:
         c.close()
+
+
+def test_offline_uses_the_local_model_when_it_is_installed(tmp_path, pack_path, keys, monkeypatch):
+    from legalrag import state as S
+
+    class FakeST:   # stands for bge-m3 on the computer
+        location = "local"
+
+        def __init__(self, embedder_id, model):
+            self.embedder_id, self.model = embedder_id, model
+
+    s = Settings(data_dir=tmp_path / "d", lawpack_path=pack_path, lawpack_public_key_hex=keys[1], api_token="test-token", ner_enabled=False,
+                 query_rewrite=False, embeddings_source="cloudflare")
+    c = build_context(s)
+    try:
+        monkeypatch.setattr(type(c), "pack_embedder_id", lambda self: "hash-ngram-v1")
+        cl = TestClient(create_app(s, c))
+        c.db.set_settings({"mode": "offline"})
+        assert c.embedder() is None and cl.get("/v1/compute", headers=H).json()["searching_with"] == "keywords"   # nothing installed
+        monkeypatch.setattr(type(c), "local_embedder_installed", lambda self: True)
+        monkeypatch.setattr(S, "SentenceTransformerEmbedder", FakeST)
+        monkeypatch.setattr(type(c), "_embedder_of_pack", lambda self: FakeST("bge-m3", "local-dir"))
+        e = c.embedder()
+        assert isinstance(e, FakeST) and e.location == "local"                                      # Offline: the local model
+        assert cl.get("/v1/compute", headers=H).json()["searching_with"] == "local"
+        c.db.set_settings({"mode": "hybrid", "cloudflare_account": ACCT})
+        c.keys.set_secret("cloudflare_token", "t" * 40)
+        assert isinstance(c.embedder(), CloudflareEmbedder)                                         # online: Cloudflare, as chosen
+    finally:
+        c.close()

@@ -2,6 +2,12 @@
 
 What changed in each version of Sanad, newest first. The release page of each version shows only its own changes.
 
+### 0.3.19
+
+- **Fixed: Offline mode ignored the models on the computer.** With Cloudflare chosen for search by meaning, switching
+  to Offline fell back to keyword search even when the local models were installed. Offline now uses them (nothing is
+  sent), and **API keys → Search by meaning** says which search is in use.
+
 ### 0.3.18
 
 - **The law pack, the rulings and the phone law pack now come from the dataset's new address,

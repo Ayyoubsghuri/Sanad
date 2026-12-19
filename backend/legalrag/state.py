@@ -122,12 +122,13 @@ class AppContext:
         if self.embedder_override is not None:
             return self.embedder_override
         if self.embeddings_source() == "cloudflare":
-            # no local models on this computer: the question's vector comes from Cloudflare (same bge-m3 model as the pack);
-            # Offline mode, or no account yet: keyword search only (the engine says so)
+            # the question's vector comes from Cloudflare (same bge-m3 model as the pack). Offline mode, or no account yet:
+            # the pack's model on this computer when it is installed (nothing is sent), else keyword search only
             eid = self.pack_embedder_id()
-            if self.mode == "offline" or not eid or not self.cloudflare_ready():
+            if self.mode != "offline" and eid and self.cloudflare_ready():
+                return CloudflareEmbedder(eid, self.cloudflare_account, self._key("cloudflare_token"), self.gateway)
+            if not self.local_embedder_installed():
                 return None
-            return CloudflareEmbedder(eid, self.cloudflare_account, self._key("cloudflare_token"), self.gateway)
         s = self.settings
         if self.mode == "cloud_assisted" and s.embedder_cloud_url and s.embedder_cloud_model:
             return CloudEmbedder(s.embedder_id, s.embedder_cloud_model, s.embedder_cloud_url, self.gateway, self._key(s.embedder_cloud_secret))
@@ -142,6 +143,15 @@ class AppContext:
             else:
                 self._local_embedder = SentenceTransformerEmbedder(s.embedder_id, s.embedder_local_model)
         return self._local_embedder
+
+    def local_embedder_installed(self) -> bool:
+        """The law pack's embedding model (bge-m3) is on this computer, with the library that runs it."""
+        import importlib.util
+
+        eid = self.pack_embedder_id()
+        model = (self.pack.embedders().get(eid) or {}).get("model") if (self.pack and eid) else None
+        return bool(model and importlib.util.find_spec("sentence_transformers") is not None
+                    and (self.settings.resolved_embed_model_dir(model) / "config.json").exists())
 
     def _embedder_of_pack(self) -> Embedder | None:
         """Nothing configured and the pack holds real (non-hash) vectors: embed questions with the pack's own model, no settings needed."""

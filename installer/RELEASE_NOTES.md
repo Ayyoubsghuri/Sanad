@@ -4,9 +4,9 @@ Sanad answers questions on Moroccan law from the official texts, with the articl
 
 ### What's new
 
-- **The law pack, the rulings and the phone law pack now come from the dataset's new address,
-  [ayyoubsg/sanad-lawpack-moroccan-law](https://huggingface.co/datasets/ayyoubsg/sanad-lawpack-moroccan-law).**
-  Older versions keep working: Hugging Face forwards the old address to the new one.
+- **Fixed: Offline mode ignored the models on the computer.** With Cloudflare chosen for search by meaning, switching
+  to Offline fell back to keyword search even when the local models were installed. Offline now uses them (nothing is
+  sent), and **API keys → Search by meaning** says which search is in use.
 
 Earlier versions: see [CHANGELOG.md](https://github.com/Ayyoubsghuri/Sanad/blob/main/CHANGELOG.md).
 

@@ -40,11 +40,14 @@ def ram_gb() -> float | None:
 
 
 def local_models_installed(ctx: AppContext) -> bool:
-    if importlib.util.find_spec("sentence_transformers") is None:
-        return False
-    eid = ctx.pack_embedder_id()
-    model = (ctx.pack.embedders().get(eid) or {}).get("model") if (ctx.pack and eid) else None
-    return bool(model and (ctx.settings.resolved_embed_model_dir(model) / "config.json").exists())
+    return ctx.local_embedder_installed()
+
+
+def searching_with(ctx: AppContext) -> str:
+    """What search by meaning uses right now, without loading a model: "cloud", "local" or "keywords"."""
+    if ctx.embeddings_source() == "cloudflare" and ctx.mode != "offline" and ctx.pack_embedder_id() and ctx.cloudflare_ready():
+        return "cloud"
+    return "local" if ctx.local_embedder_installed() else "keywords"
 
 
 def view(ctx: AppContext) -> dict:
@@ -54,6 +57,7 @@ def view(ctx: AppContext) -> dict:
         "local_models_installed": local_models_installed(ctx), "cloudflare_account": ctx.user_settings().get("cloudflare_account") or "",
         "cloudflare_token_saved": ctx.keys.has_secret("cloudflare_token"), "cloudflare_ready": ctx.cloudflare_ready(),
         "offline": ctx.mode == "offline", "pack_has_bge_m3": bool(ctx.pack_embedder_id()),
+        "searching_with": searching_with(ctx),
         "small_reranker_installed": (ctx.settings.small_reranker_dir() / "config.json").exists(),
         "reranker": getattr(ctx.reranker(), "name", "lexical"),
         "install": installer(ctx).job,
